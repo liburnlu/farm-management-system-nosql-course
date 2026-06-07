@@ -1,0 +1,11 @@
+brand_name,fertilizer_type,nitrogen_percentage,phosphorus_percentage,potassium_percentage,current_stock_kg
+AgroLiquid Primetime,Liquid NPK,20.00,0.00,6.00,5000.00
+Scotts UltraGrow,Granular Organic,10.00,10.00,10.00,2500.00
+BioFlora NitroBoost,Liquid Organic,12.00,0.00,0.00,1800.00
+YaraMila Complex,Granular Synthetic,12.00,11.00,18.00,4200.00
+Hi-Yield Bone Meal,Powdered Organic,3.00,15.00,0.00,900.00
+Potash Corp Muriate,Granular Mineral,0.00,0.00,60.00,3100.00
+Triple Superphosphate,Granular Synthetic,0.00,46.00,0.00,1500.00
+NatureSafe Premium,Granular Organic,8.00,5.00,5.00,2200.00
+Cal-Mag Liquid Max,Liquid Micronutrient,4.00,0.00,0.00,650.00
+Ammonium Sulfate Pro,Granular Chemical,21.00,0.00,0.00,2800.00

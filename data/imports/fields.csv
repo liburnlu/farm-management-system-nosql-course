@@ -1,0 +1,16 @@
+section_id,field_label,hectares,soil_type
+3,Plot Alpha-1,40.00,Clay Loam
+3,Plot Alpha-2,40.00,Sandy Silt
+3,Plot Beta-1,40.00,Loamy Sand
+4,Apple Grid A,15.00,Silt Loam
+4,Apple Grid B,20.00,Silt Loam
+5,Delta Row-01,28.50,Alluvial Silt
+5,Delta Row-02,28.50,Alluvial Silt
+5,Delta Row-03,28.50,Clay Loam
+1,North Run-A,22.75,Sandy Loam
+1,North Run-B,22.75,Sandy Loam
+2,West Grazing Red,30.00,Chalky Soil
+2,West Grazing Blue,30.00,Chalky Soil
+7,Farrowing Wing,9.25,Concrete Slab
+7,Finishing Wing,9.25,Concrete Slab
+8,Isolation Pen 1,4.00,Concrete Slab

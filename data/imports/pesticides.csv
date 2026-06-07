@@ -1,0 +1,11 @@
+brand_name,pesticide_type,active_ingredient,safety_withdrawal_period_days,current_stock_liters
+Roundup UltraMax,Herbicide,Glyphosate,14,1500.00
+Bayer Advanced Pro,Insecticide,Permethrin,21,800.00
+Syngenta Elatus,Fungicide,Azoxystrobin,7,450.00
+Corteva Elegant,Herbicide,Dicamba,15,1100.00
+BASF Pristine,Fungicide,Pyraclostrobin,5,620.00
+FMC Mustang Maxx,Insecticide,Zeta-Cypermethrin,28,400.00
+Valent Zeal,Miticide,Etoxazole,10,350.00
+Dow Agro Garlon,Herbicide,Triclopyr,30,950.00
+Sevin XLR Plus,Insecticide,Carbaryl,14,700.00
+Bonide Copper Max,Fungicide,Copper Octanoate,0,500.00
