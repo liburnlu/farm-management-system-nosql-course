@@ -1,0 +1,247 @@
+{
+  "version": 2,
+  "title": "New dashboard",
+  "description": "",
+  "pages": [
+    {
+      "id": "0",
+      "version": 1,
+      "title": "Main page",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Total Tons of Each Crop Type Harvested",
+          "w": 4,
+          "h": 4,
+          "x": 0,
+          "y": 4,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (f:Field)<-[:PLANTED_IN]-(cp:CropPlanting)-[r:HARVESTED_AS]->(c:Crop)\nWHERE r.harvest_date IS NOT NULL\nRETURN left(toString(r.harvest_date), 4) AS HarvestYear,\n       c.name AS CropType,\n       round(SUM(r.yield_quantity_tons), 2) AS TotalTons\nORDER BY HarvestYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (f:Field)<-[:PLANTED_IN]-(cp:CropPlanting)-[r:HARVESTED_AS]->(c:Crop)\nWHERE r.harvest_date IS NOT NULL\nRETURN left(toString(r.harvest_date), 4) AS HarvestYear,\n       c.crop_name AS CropType,\n       round(SUM(r.yield_quantity_tons), 2) AS TotalTons\nORDER BY HarvestYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (f:Field)<-[:PLANTED_IN]-(cp:CropPlanting)-[r:HARVESTED_AS]->(c:Crop)\nWHERE cp.harvest_date IS NOT NULL\nRETURN left(toString(cp.harvest_date), 4) AS HarvestYear,\n       c.crop_name AS CropType,\n       round(SUM(r.yield_quantity_tons), 2) AS TotalTons\nORDER BY HarvestYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (f:Field)<-[:PLANTED_IN]-(cp:CropPlanting)-[r:HARVESTED_AS]->(p:Product)\nWHERE cp.harvest_date IS NOT NULL\nRETURN toString(cp.harvest_date.year) AS HarvestYear,\n       p.crop_type AS CropType,\n       round(SUM(r.yield_quantity_tons), 2) AS TotalTons\nORDER BY HarvestYear ASC",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "bar",
+            "query": "MATCH (f:Field)<-[:PLANTED_IN]-(cp:CropPlanting)-[r:HARVESTED_AS]->(c:Crop)\nWHERE r.harvest_date IS NOT NULL\nRETURN left(toString(r.harvest_date), 4) AS HarvestYear,\n       c.name AS CropType,\n       round(SUM(r.yield_quantity_tons), 2) AS TotalTons\nORDER BY HarvestYear ASC",
+            "databaseName": "farm-management-system",
+            "dimensionKey": "CropType",
+            "valueKeys": [
+              "TotalTons"
+            ],
+            "orientation": "vertical",
+            "scaleType": "linear",
+            "showLegend": "auto",
+            "showDataZoom": "auto",
+            "version": 1,
+            "barArrangement": "grouped",
+            "enableDownloadImage": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Number of each type of Vaccine",
+          "w": 4,
+          "h": 4,
+          "x": 0,
+          "y": 0,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (a:Animal)-[r:VACCINATED_WITH]->(v:Vaccine)\nRETURN v.name AS VaccineName, sum(size(r.dates_administered)) AS TotalDoses",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "bar",
+            "query": "MATCH (a:Animal)-[r:VACCINATED_WITH]->(v:Vaccine)\nRETURN v.name AS VaccineName, sum(size(r.dates_administered)) AS TotalDoses",
+            "databaseName": "farm-management-system",
+            "valueKeys": [],
+            "orientation": "vertical",
+            "scaleType": "linear",
+            "showLegend": "auto",
+            "showDataZoom": "auto",
+            "version": 1,
+            "barArrangement": "grouped",
+            "enableDownloadImage": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Production Yield",
+          "w": 4,
+          "h": 4,
+          "x": 4,
+          "y": 4,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum\nEND AS ProductionMonth, MonthNum, Species, r\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cow\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield,\n       round(SUM(CASE WHEN Species = \"Pig\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS PigYield,\n       round(SUM(CASE WHEN Species = \"Chicken\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS ChickenYield\nORDER BY MonthNum ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum\nEND AS ProductionMonth, MonthNum, Species, r\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cattle\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield,\n       round(SUM(CASE WHEN Species = \"Pig\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS PigYield,\n       round(SUM(CASE WHEN Species = \"Chicken\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS ChickenYield\nORDER BY MonthNum ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum\nEND AS ProductionMonth, MonthNum, r, Species\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cow\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield,\n      round(SUM(CASE WHEN Species = \"Cow\" THEN r.total_quantity_yielded ELSE 0 END), 2)  AS CattleYield,\n\nORDER BY MonthNum ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum\nEND AS ProductionMonth, MonthNum, r, Species\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cow\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield\nORDER BY MonthNum ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum\nEND AS ProductionMonth, MonthNum, r, Species\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cattle\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield\nORDER BY MonthNum ASC",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "line",
+            "query": "MATCH (a:Animal)-[r:PRODUCED]->(p:Product)\nWHERE r.last_production_date IS NOT NULL\nWITH substring(toString(r.last_production_date), 5, 2) AS MonthNum, r, a.species AS Species\n\nWITH CASE MonthNum\n  WHEN \"01\" THEN \"Jan\" WHEN \"02\" THEN \"Feb\" WHEN \"03\" THEN \"Mar\"\n  WHEN \"04\" THEN \"Apr\" WHEN \"05\" THEN \"May\" WHEN \"06\" THEN \"Jun\"\n  WHEN \"07\" THEN \"Jul\" WHEN \"08\" THEN \"Aug\" WHEN \"09\" THEN \"Sep\"\n  WHEN \"10\" THEN \"Oct\" WHEN \"11\" THEN \"Nov\" WHEN \"12\" THEN \"Dec\"\n  ELSE MonthNum \nEND AS ProductionMonth, MonthNum, Species, r\n\nRETURN ProductionMonth,\n       MonthNum,\n       round(SUM(CASE WHEN Species = \"Goat\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS GoatYield,\n       round(SUM(CASE WHEN Species = \"Sheep\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS SheepYield,\n       round(SUM(CASE WHEN Species = \"Cow\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS CattleYield,\n       round(SUM(CASE WHEN Species = \"Pig\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS PigYield,\n       round(SUM(CASE WHEN Species = \"Chicken\" THEN r.total_quantity_yielded ELSE 0 END), 2) AS ChickenYield\nORDER BY MonthNum ASC",
+            "databaseName": "farm-management-system",
+            "dimensionKey": "ProductionMonth",
+            "valueKeys": [
+              "GoatYield",
+              "SheepYield",
+              "CattleYield",
+              "PigYield",
+              "ChickenYield"
+            ],
+            "orientation": "vertical",
+            "scaleType": "linear",
+            "showLegend": "auto",
+            "showDataZoom": "auto",
+            "version": 1,
+            "enableDownloadImage": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Total Number of Employees",
+          "w": 4,
+          "h": 4,
+          "x": 8,
+          "y": 0,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (e:Employee)\nRETURN COUNT(e) AS TotalEmployees",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "singleValue",
+            "query": "MATCH (e:Employee)\nRETURN COUNT(e) AS TotalEmployees",
+            "databaseName": "farm-management-system",
+            "version": 1,
+            "fontSize": null,
+            "textColor": "#18f8f8",
+            "align": 5
+          }
+        },
+        {
+          "version": 1,
+          "title": "Total Tons per field",
+          "w": 4,
+          "h": 4,
+          "x": 4,
+          "y": 0,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (cp:CropPlanting)-[r:HARVESTED_AS]->()\nMATCH (cp)-[:PLANTED_IN]->(f:Field)\nRETURN \"Field \" + f.field_id AS FieldLabel,\n       round(sum(r.yield_quantity_tons), 2) AS TotalTons",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (cp:CropPlanting)-[r:HARVESTED_AS]->()\nMATCH (cp)-[:PLANTED_IN]->(f:Field)\nRETURN \"Field \" + f.field_id AS FieldLabel,\n       toString(round(sum(r.yield_quantity_tons), 2)) + \" Tons\" AS TotalTons",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (cp:CropPlanting)-[r:HARVESTED_AS]->()\nMATCH (cp)-[:PLANTED_IN]->(f:Field)\nRETURN \"Field \" + f.field_id AS FieldLabel,\n       round(sum(r.yield_quantity_tons), 2) AS TotalTons + \"T\"",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (cp:CropPlanting)-[r:HARVESTED_AS]->()\nMATCH (cp)-[:PLANTED_IN]->(f:Field)\nRETURN \"Field \" + f.field_id AS FieldLabel, sum(r.yield_quantity_tons) AS TotalTons",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "pie",
+            "query": "MATCH (cp:CropPlanting)-[r:HARVESTED_AS]->()\nMATCH (cp)-[:PLANTED_IN]->(f:Field)\nRETURN \"Field \" + f.field_id AS FieldLabel, \n       round(sum(r.yield_quantity_tons), 2) AS TotalTons",
+            "databaseName": "farm-management-system",
+            "version": 1,
+            "showLegend": "auto",
+            "enableDownloadImage": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Animal Births Trend",
+          "w": 4,
+          "h": 4,
+          "x": 8,
+          "y": 4,
+          "meta": {
+            "latestCypherQueries": [
+              {
+                "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a.species AS Species\n\nRETURN BirthYear,\n       SUM(CASE WHEN Species = \"Goat\" THEN 1 ELSE 0 END) AS GoatsBorn,\n       SUM(CASE WHEN Species = \"Sheep\" THEN 1 ELSE 0 END) AS SheepBorn,\n       SUM(CASE WHEN Species = \"Cow\" THEN 1 ELSE 0 END) AS CattleBorn,\n       SUM(CASE WHEN Species = \"Pig\" THEN 1 ELSE 0 END) AS PigsBorn,\n       SUM(CASE WHEN Species = \"Chicken\" THEN 1 ELSE 0 END) AS ChickensBorn\nORDER BY BirthYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a.species AS Species\n\nRETURN BirthYear,\n       SUM(CASE WHEN Species = \"Goat\" THEN 1 ELSE 0 END) AS GoatsBorn,\n       SUM(CASE WHEN Species = \"Sheep\" THEN 1 ELSE 0 END) AS SheepBorn,\n       SUM(CASE WHEN Species = \"Cattle\" THEN 1 ELSE 0 END) AS CattleBorn,\n       SUM(CASE WHEN Species = \"Pig\" THEN 1 ELSE 0 END) AS PigsBorn,\n       SUM(CASE WHEN Species = \"Chicken\" THEN 1 ELSE 0 END) AS ChickensBorn\nORDER BY BirthYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a.species AS Species\n\nRETURN BirthYear,\n       SUM(CASE WHEN Species = \"Goat\" THEN 1 ELSE 0 END) AS GoatsBorn,\n       SUM(CASE WHEN Species = \"Sheep\" THEN 1 ELSE 0 END) AS SheepBorn,\n       SUM(CASE WHEN Species = \"Cow\" THEN 1 ELSE 0 END) AS CattleBorn\nORDER BY BirthYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a.species AS Species\n\nRETURN BirthYear,\n       SUM(CASE WHEN Species = \"Goat\" THEN 1 ELSE 0 END) AS GoatsBorn,\n       SUM(CASE WHEN Species = \"Sheep\" THEN 1 ELSE 0 END) AS SheepBorn,\n       SUM(CASE WHEN Species = \"Cattle\" THEN 1 ELSE 0 END) AS CattleBorn\nORDER BY BirthYear ASC",
+                "origin": "user"
+              },
+              {
+                "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a\nRETURN BirthYear,\n       a.species AS LivestockType,\n       COUNT(a) AS NewBorns\nORDER BY BirthYear ASC",
+                "origin": "user"
+              }
+            ]
+          },
+          "settings": {
+            "type": "line",
+            "query": "MATCH (a:Animal)\nWHERE a.date_of_birth IS NOT NULL\nWITH left(toString(a.date_of_birth), 4) AS BirthYear, a.species AS Species\n\nRETURN BirthYear,\n       SUM(CASE WHEN Species = \"Goat\" THEN 1 ELSE 0 END) AS GoatsBorn,\n       SUM(CASE WHEN Species = \"Sheep\" THEN 1 ELSE 0 END) AS SheepBorn,\n       SUM(CASE WHEN Species = \"Cow\" THEN 1 ELSE 0 END) AS CattleBorn,\n       SUM(CASE WHEN Species = \"Pig\" THEN 1 ELSE 0 END) AS PigsBorn,\n       SUM(CASE WHEN Species = \"Chicken\" THEN 1 ELSE 0 END) AS ChickensBorn\nORDER BY BirthYear ASC",
+            "databaseName": "farm-management-system",
+            "dimensionKey": "BirthYear",
+            "valueKeys": [
+              "NewBorns"
+            ],
+            "orientation": "vertical",
+            "scaleType": "linear",
+            "showLegend": "auto",
+            "showDataZoom": "auto",
+            "version": 1,
+            "enableDownloadImage": true
+          }
+        }
+      ]
+    }
+  ],
+  "params": []
+}
