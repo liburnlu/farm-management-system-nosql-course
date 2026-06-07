@@ -39,7 +39,7 @@ class Program
         }
 
 
-        /*
+        
         //Migration
         try
         {
@@ -495,7 +495,7 @@ class Program
         {
             Console.WriteLine($"Something went wrong: {ex.Message}");
         }
-        */
+        
 
         
         Console.WriteLine("Migration loops complete. Initializing validation checks...");
