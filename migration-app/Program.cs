@@ -7,11 +7,11 @@ class Program
 {
     static async Task Main()
     {
-        string pgConnectionString = "Host=localhost;Username=postgres;Password=postgres;Database=FarmManagementSystem";
+        string pgConnectionString = "Host=relational-db;Username=postgres;Password=postgres;Database=FarmManagementSystem";
         using var pgDataSource = NpgsqlDataSource.Create(pgConnectionString);
 
-        using var neoDriver = GraphDatabase.Driver("bolt://localhost:7687", AuthTokens.Basic("neo4j", "neo4jpassword"));
-        await using var neoSession = neoDriver.AsyncSession(config => config.WithDatabase("farm-management-system"));
+        using var neoDriver = GraphDatabase.Driver("bolt://neo4j-db:7687", AuthTokens.Basic("neo4j", "neo4jpassword"));
+        await using var neoSession = neoDriver.AsyncSession(config => config.WithDatabase("neo4j"));
 
         //Check Postgres
         try

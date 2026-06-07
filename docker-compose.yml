@@ -1,0 +1,53 @@
+services:
+  relational-db:
+    image: postgres:15-alpine
+    container_name: farm_relational_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: FarmManagementSystem
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/table_creation.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d FarmManagementSystem"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  neo4j-db:
+    image: neo4j:5.12-community
+    container_name: farm_neo4j_db
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/neo4jpassword
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p neo4jpassword 'RETURN 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-seeder:
+    build:
+      context: .
+      dockerfile: relational-database-setup/Dockerfile
+    container_name: pipeline_db_seeder
+    depends_on:
+      relational-db:
+        condition: service_healthy
+    restart: "no"
+
+  migration-worker:
+    build: ./migration-app
+    container_name: pipeline_migration_worker
+    depends_on:
+      relational-db:
+        condition: service_healthy
+      neo4j-db:
+        condition: service_healthy
+      db-seeder:
+        condition: service_completed_successfully
+    restart: "no"

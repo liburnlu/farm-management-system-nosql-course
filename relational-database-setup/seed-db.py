@@ -60,12 +60,11 @@ def seed_infrastructure_if_empty(cursor, conn):
     print("[SUCCESS] Farm sections, fields, crops, and products loaded from CSV.")
 
 
-# Connect to your local PostgreSQL instance
 conn = psycopg2.connect(
     dbname="FarmManagementSystem",
     user="postgres",
     password="postgres",
-    host="localhost",
+    host="relational-db",
     port="5432"
 )
 cursor = conn.cursor()
